@@ -2,7 +2,7 @@ import os
 import uuid
 from typing import List, Tuple
 from datetime import datetime
-import PyPDF2
+import pypdf
 import docx
 from pathlib import Path
 
@@ -75,7 +75,7 @@ class DocumentProcessor:
         
         try:
             with open(file_path, 'rb') as file:
-                pdf_reader = PyPDF2.PdfReader(file)
+                pdf_reader = pypdf.PdfReader(file)
                 
                 for page_num in range(len(pdf_reader.pages)):
                     page = pdf_reader.pages[page_num]
