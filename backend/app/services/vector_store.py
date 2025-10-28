@@ -38,7 +38,7 @@ class VectorStore:
                 name="knowledge_base",
                 metadata={"hnsw:space": "cosine"}  # Use cosine similarity
             )
-            print(f"✓ ChromaDB collection initialized: {self.collection.count()} documents")
+            print(f"ChromaDB collection initialized: {self.collection.count()} documents")
         except Exception as e:
             print(f"Error initializing collection: {e}")
             raise
@@ -75,7 +75,7 @@ class VectorStore:
                 metadatas=metadatas
             )
             
-            print(f"✓ Added {len(chunks)} chunks to vector store")
+            print(f"Added {len(chunks)} chunks to vector store")
             return True
             
         except Exception as e:
@@ -127,36 +127,61 @@ class VectorStore:
             print(f"Error searching documents: {e}")
             raise
     
+    # def delete_document(self, document_id: str) -> bool:
+    #     """
+    #     Delete all chunks belonging to a document
+        
+    #     Args:
+    #         document_id: Document ID to delete
+            
+    #     Returns:
+    #         True if successful
+    #     """
+    #     try:
+    #         # Get all chunks for this document
+    #         results = self.collection.get(
+    #             where={"document_id": document_id},
+    #             include=[]
+    #         )
+            
+    #         if results['ids']:
+    #             # Delete the chunks
+    #             self.collection.delete(ids=results['ids'])
+    #             print(f"Deleted {len(results['ids'])} chunks for document {document_id}")
+    #             print(self.collection.peek())
+
+    #             return True
+    #         else:
+    #             print(f"No chunks found for document {document_id}")
+    #             return False
+                
+
+    #     except Exception as e:
+    #         print(f"Error deleting document: {e}")
+    #         raise
+    
     def delete_document(self, document_id: str) -> bool:
         """
-        Delete all chunks belonging to a document
-        
-        Args:
-            document_id: Document ID to delete
-            
-        Returns:
-            True if successful
+        Delete all chunks belonging to a document.
         """
         try:
-            # Get all chunks for this document
-            results = self.collection.get(
-                where={"document_id": document_id},
-                include=[]
-            )
-            
-            if results['ids']:
-                # Delete the chunks
-                self.collection.delete(ids=results['ids'])
-                print(f"✓ Deleted {len(results['ids'])} chunks for document {document_id}")
-                return True
-            else:
-                print(f"No chunks found for document {document_id}")
+            results = self.collection.get(where={"document_id": document_id}, include=[])
+            chunk_ids = results.get('ids', [])
+
+            if not chunk_ids:
+                print(f"[Delete] No chunks found for document {document_id}")
                 return False
-                
+
+            # Delete chunks
+            self.collection.delete(ids=chunk_ids)
+
+            print(f"[Delete] Deleted {len(chunk_ids)} chunks for document {document_id}")
+            return True
+
         except Exception as e:
-            print(f"Error deleting document: {e}")
+            print(f"Error deleting document {document_id}: {e}")
             raise
-    
+
     def get_document_info(self, document_id: str) -> Optional[Dict]:
         """
         Get information about a specific document
@@ -191,12 +216,7 @@ class VectorStore:
             return None
     
     def list_documents(self) -> List[Dict]:
-        """
-        List all documents in the vector store
-        
-        Returns:
-            List of document information dictionaries
-        """
+        """List all documents in the vector store"""
         try:
             # Get all chunks
             results = self.collection.get(include=["metadatas"])
@@ -210,19 +230,21 @@ class VectorStore:
                 metadata = results['metadatas'][i]
                 doc_id = metadata.get('document_id')
                 
-                if doc_id not in documents:
+                if doc_id and doc_id not in documents:
                     documents[doc_id] = {
                         'document_id': doc_id,
-                        'filename': metadata.get('filename'),
-                        'file_type': metadata.get('file_type'),
-                        'uploaded_at': metadata.get('uploaded_at'),
+                        'filename': metadata.get('filename', 'Unknown'),
+                        'file_type': metadata.get('file_type', 'Unknown'),
+                        'file_size': int(metadata.get('file_size', 0)),  # Added
+                        'uploaded_at': metadata.get('uploaded_at', ''),
                         'num_chunks': 0
                     }
                 
-                documents[doc_id]['num_chunks'] += 1
+                if doc_id:
+                    documents[doc_id]['num_chunks'] += 1
             
             return list(documents.values())
-            
+        
         except Exception as e:
             print(f"Error listing documents: {e}")
             return []
@@ -259,7 +281,7 @@ class VectorStore:
                 metadata={"hnsw:space": "cosine"}
             )
             
-            print("✓ Collection reset successfully")
+            print("Collection reset successfully")
             return True
             
         except Exception as e:
@@ -270,3 +292,4 @@ class VectorStore:
 def get_vector_store() -> VectorStore:
     """Get vector store instance (will be cached at app level)"""
     return VectorStore()
+

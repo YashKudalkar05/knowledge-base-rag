@@ -1,35 +1,47 @@
 from pydantic_settings import BaseSettings
 from functools import lru_cache
-from pydantic import ConfigDict
+
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables"""
+    # LLM Configuration
+    llm_provider: str = "ollama" 
     
-    # OpenAI
-    openai_api_key: str
-    openai_model: str = "gpt-4o-mini"
+    # Ollama Configuration
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "phi3:mini"
     
-    # Application
+    
+    # Application Settings
     app_name: str = "Knowledge Base RAG"
-    upload_dir: str = "data/uploads"
-    chroma_db_dir: str = "data/chroma_db"
-    max_upload_size_mb: int = 10
+    app_version: str = "1.0.0"
+    debug: bool = True
     
-    # Embedding
-    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    # Server Configuration
+    host: str = "0.0.0.0"
+    port: int = 8000
     
-    # RAG
+    # ChromaDB Configuration
+    chroma_db_path: str = "./data/chroma_db"
+    collection_name: str = "knowledge_base"
+    
+    # Embedding Model
+    embedding_model: str = "all-MiniLM-L6-v2"
+    
+    # Upload Configuration
+    upload_dir: str = "./data/uploads"
+    max_upload_size: int = 10485760
+    
+    # RAG Configuration
     chunk_size: int = 500
     chunk_overlap: int = 50
     top_k_results: int = 5
     
-    # Server
-    host: str = "0.0.0.0"
-    port: int = 8000
-    
-    model_config = ConfigDict(env_file=".env", case_sensitive=False)
+    class Config:
+        env_file = ".env"
+        case_sensitive = False
+        extra = "allow"
+
 
 @lru_cache()
 def get_settings() -> Settings:
-    """Cache settings to avoid reading .env multiple times"""
     return Settings()

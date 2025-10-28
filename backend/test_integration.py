@@ -69,7 +69,6 @@ def full_pipeline_test(file_path: str):
 
 
 if __name__ == "__main__":
-    print("running")
     if len(sys.argv) < 2:
         print("Usage: python test_integration.py <path_to_document>")
         print("\nExample:")

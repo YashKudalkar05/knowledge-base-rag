@@ -18,9 +18,9 @@ class EmbeddingService:
     def _load_model(self):
         """Load the embedding model (lazy loading)"""
         if self.model is None:
-            print(f"Loading embedding model: {self.model_name}")
+            print("Loading embedding model: {self.model_name}")
             self.model = SentenceTransformer(self.model_name)
-            print(f"✓ Embedding model loaded successfully")
+            print("Embedding model loaded successfully")
     
     def embed_text(self, text: str) -> List[float]:
         """

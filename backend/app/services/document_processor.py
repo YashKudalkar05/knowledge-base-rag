@@ -49,6 +49,9 @@ class DocumentProcessor:
         # Split into chunks
         chunks = self._create_chunks(text)
         
+        # Get the size of the file uploaded
+        file_size = os.path.getsize(file_path)
+
         # Create chunk dictionaries with metadata
         chunk_dicts = []
         for idx, chunk_text in enumerate(chunks):
@@ -58,8 +61,10 @@ class DocumentProcessor:
                 'content': chunk_text,
                 'chunk_index': idx,
                 'metadata': {
+                    'document_id': document_id,
                     'filename': filename,
                     'file_type': file_extension,
+                    'file_size': file_size, 
                     'chunk_index': idx,
                     'total_chunks': len(chunks),
                     'uploaded_at': datetime.now().isoformat()
@@ -114,17 +119,6 @@ class DocumentProcessor:
         except Exception as e:
             raise ValueError(f"Error extracting DOCX: {str(e)}")
     
-    # def _extract_txt(self, file_path: str) -> str:
-    #     """Extract text from TXT file"""
-    #     try:
-    #         with open(file_path, 'r', encoding='utf-8') as file:
-    #             return file.read()
-    #     except UnicodeDecodeError:
-    #         # Try with different encoding
-    #         with open(file_path, 'r', encoding='latin-1') as file:
-    #             return file.read()
-    #     except Exception as e:
-    #         raise ValueError(f"Error extracting TXT: {str(e)}")
         
     def _extract_txt(self, file_path: str) -> str:
         """Extract text from TXT file"""

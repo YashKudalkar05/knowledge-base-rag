@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional,Dict
 from datetime import datetime
 
 
@@ -42,3 +42,35 @@ class DeleteResponse(BaseModel):
     success: bool
     message: str
     document_id: Optional[str] = None
+
+
+class QueryRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=1000, description="The question to ask")
+    include_diagram: bool = Field(default=True, description="Whether to generate a diagram")
+    top_k: int = Field(default=5, ge=1, le=10, description="Number of context chunks to retrieve")
+
+
+class ContextChunk(BaseModel):
+    text: str
+    source: str
+    score: float
+    metadata: Dict = {}
+
+
+class QueryResponse(BaseModel):
+    query: str
+    answer: str
+    diagram: Optional[str] = None
+    context_chunks: List[ContextChunk]
+    processing_time: float
+    timestamp: datetime = Field(default_factory=datetime.now)
+
+
+class DiagramValidationRequest(BaseModel):
+    diagram: str = Field(..., description="Mermaid diagram syntax to validate")
+
+
+class DiagramValidationResponse(BaseModel):
+    is_valid: bool
+    error_message: Optional[str] = None
+    metadata: Dict[str, str] = {}
