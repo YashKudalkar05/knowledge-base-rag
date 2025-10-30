@@ -100,7 +100,7 @@ class VectorStore:
         try:
             # Generate query embedding
             query_embedding = self.embedding_service.embed_text(query)
-            
+
             # Search in ChromaDB
             results = self.collection.query(
                 query_embeddings=[query_embedding],
@@ -127,38 +127,6 @@ class VectorStore:
             print(f"Error searching documents: {e}")
             raise
     
-    # def delete_document(self, document_id: str) -> bool:
-    #     """
-    #     Delete all chunks belonging to a document
-        
-    #     Args:
-    #         document_id: Document ID to delete
-            
-    #     Returns:
-    #         True if successful
-    #     """
-    #     try:
-    #         # Get all chunks for this document
-    #         results = self.collection.get(
-    #             where={"document_id": document_id},
-    #             include=[]
-    #         )
-            
-    #         if results['ids']:
-    #             # Delete the chunks
-    #             self.collection.delete(ids=results['ids'])
-    #             print(f"Deleted {len(results['ids'])} chunks for document {document_id}")
-    #             print(self.collection.peek())
-
-    #             return True
-    #         else:
-    #             print(f"No chunks found for document {document_id}")
-    #             return False
-                
-
-    #     except Exception as e:
-    #         print(f"Error deleting document: {e}")
-    #         raise
     
     def delete_document(self, document_id: str) -> bool:
         """

@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+from app.services.embeddings import get_embedding_service
 from app.config import get_settings
 import logging
 from dotenv import load_dotenv
@@ -15,9 +17,18 @@ logging.basicConfig(
 
 settings = get_settings()
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    print("Loading embedding model...")
+    get_embedding_service()
+    print("Model loaded and ready!")
+    yield
+
 app = FastAPI(
     title=settings.app_name,
-    description="Personal Knowledge Base with Auto-Generated Diagrams"
+    description="Personal Knowledge Base",
+    lifespan=lifespan
 )
 
 # CORS middleware

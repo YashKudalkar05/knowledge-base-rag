@@ -61,6 +61,10 @@ class QueryResponse(BaseModel):
     query: str
     answer: str
     diagram: Optional[str] = None
+    diagram_status: str = Field(
+        default="not_requested",
+        description="Status: generated, not_requested, not_applicable, or failed"
+    )
     context_chunks: List[ContextChunk]
     processing_time: float
     timestamp: datetime = Field(default_factory=datetime.now)
@@ -73,4 +77,5 @@ class DiagramValidationRequest(BaseModel):
 class DiagramValidationResponse(BaseModel):
     is_valid: bool
     error_message: Optional[str] = None
+    sanitized_diagram: Optional[str] = None
     metadata: Dict[str, str] = {}
